@@ -33,9 +33,13 @@
 #
 # 公众号菜单：
 #   学习中心 → 我的课程 / 选购课程
-#   官网
-#   机构平台 → https://fde.818cloud.com/api/v1/auth/wechat/mp-entry?next=/partner/activate
-#   发布：在 Pod 内 python /app/scripts/wechat_mp_create_menu.py
+#   企业财务 → 余额查询 / 在线充值 / 消费账单 / 发票管理 / 财务提醒
+#   更多 → 官网 / 机构平台
+#   确认 /fees/open/ 下的 balance、pay、bills、invoices、alerts 均已接入并通过授权跳转验证。
+#   使用本次仓库脚本。在仓库根目录将脚本通过标准输入交给已配置的 dis-cloud 实例。
+#   只读检查用 kubectl -n dis-cloud exec -i deploy/dis-cloud -- python - < scripts/wechat_mp_create_menu.py
+#   核对账号并取得授权后在 python - 后加 --publish 发布，使用 --restore-previous 可恢复原三组菜单。
+#   旧容器内的同名脚本可能仍是旧布局，不能代替本次仓库脚本。
 # 公众号菜单「我的课程」：
 #   类型：跳转网页
 #   URL： https://fde.818cloud.com/api/v1/auth/wechat/mp-entry?next=/app/courses

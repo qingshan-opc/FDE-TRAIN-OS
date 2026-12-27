@@ -24,15 +24,17 @@ def entry(name, path):
     return view(name, "/api/v1/auth/wechat/mp-entry?next=" + quote(path, safe=""))
 
 
-def menu(previous=False):
+def menu(previous=False, *, old_finance=False):
     courses = {"name": "学习中心", "sub_button": [
         entry("我的课程", "/app/courses"), entry("选购课程", "/app/shop")
     ]}
     other = [view("官网", "/"), entry("机构平台", "/partner/activate")]
     if previous:
         return {"button": [courses, *other]}
+    finance_base = BASE if old_finance else "https://www.818cloud.com"
     finance = {"name": "企业财务", "sub_button": [
-        view(name, "/fees/open/" + page) for name, page in [
+        {"type": "view", "name": name, "url": finance_base + "/fees/open/" + page}
+        for name, page in [
             ("余额查询", "balance"), ("在线充值", "pay"), ("消费账单", "bills"),
             ("发票管理", "invoices"), ("财务提醒", "alerts"),
         ]
@@ -59,7 +61,7 @@ def normalize(buttons):
 
 def main():
     mode = sys.argv[1:]
-    if mode not in ([], ["--publish"], ["--restore-previous"]):
+    if mode not in ([], ["--publish"], ["--restore-previous"], ["--restore-fde-host"]):
         raise ValueError("invalid operation")
     app = os.environ.get("WECHAT_PAY_APP_ID") or os.environ["WECHAT_MP_APP_ID"]
     secret = os.environ["WECHAT_APP_SECRET"]
@@ -91,9 +93,9 @@ def main():
             raise ValueError("menu mismatch")
         return {"button": buttons}
 
-    target = menu(previous=mode == ["--restore-previous"])
+    target = menu(previous=mode == ["--restore-previous"], old_finance=mode == ["--restore-fde-host"])
     before = current()
-    if before not in (menu(), menu(previous=True)):
+    if before not in (menu(), menu(previous=True), menu(old_finance=True)):
         raise ValueError("review the current layout first")
     if mode and before != target:
         call("menu/create", token=token, payload=target)
@@ -101,6 +103,8 @@ def main():
     for group in after["button"]:
         print(group["name"], [item["name"] for item in group.get("sub_button", [])])
     print("target active", after == target)
+    if after == menu():
+        print("financial destination", "https://www.818cloud.com/fees/")
     return int(bool(mode) and after != target)
 
 

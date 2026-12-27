@@ -35,7 +35,9 @@
 #   学习中心 → 我的课程 / 选购课程
 #   企业财务 → 余额查询 / 在线充值 / 消费账单 / 发票管理 / 财务提醒
 #   更多 → 官网 / 机构平台
-#   确认 /fees/open/ 下的 balance、pay、bills、invoices、alerts 均已接入并通过授权跳转验证。
+#   财务入口为 https://www.818cloud.com/fees/open/ 下的 balance、pay、bills、invoices、alerts。
+#   确认授权回跳、原有企业链接及支付目录有效。--restore-fde-host 仅恢复原财务域名，保留三组菜单。
+#   官网、课程、机构平台和公众号事件地址继续使用 fde.818cloud.com。
 #   使用本次仓库脚本。在仓库根目录将脚本通过标准输入交给已配置的 dis-cloud 实例。
 #   只读检查用 kubectl -n dis-cloud exec -i deploy/dis-cloud -- python - < scripts/wechat_mp_create_menu.py
 #   核对账号并取得授权后在 python - 后加 --publish 发布，使用 --restore-previous 可恢复原三组菜单。
